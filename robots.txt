@@ -1,3 +1,2 @@
 User-agent: *
-Allow: /
-Sitemap: https://kms0539.github.io/magical-fantasy-guide/sitemap.xml
+Disallow: /magical-fantasy-guide/art/

@@ -743,8 +743,8 @@ details h2 {
     width: 28px;
   }
   .bar nav {
-    gap: 26px;
-    font-size: 14px;
+    gap: clamp(10px, 4vw, 22px);
+    font-size: clamp(12px, 3.6vw, 14px);
   }
   .bar nav a {
     min-height: 44px;
