@@ -11,6 +11,16 @@
   }
   const select = $('.bonds select')
   const chart = $('#chart')
+  const across = $('#across')
+  const differentRegions = ([e]) => cast.get(e.from).region !== cast.get(e.to).region
+  function viewHash(kind, cross) {
+    if (kind) return '#emotion=' + kind + (cross ? '&across=1' : '')
+    return cross ? '#across=1' : '#person=' + (select.dataset.last || people[0].slug)
+  }
+  across.onclick = () => {
+    const kind = $('.filter[aria-current]')?.dataset.kind || ''
+    location.hash = viewHash(kind, across.getAttribute('aria-pressed') !== 'true')
+  }
   const dialog = $('dialog')
   const small = matchMedia('(max-width: 740px)')
   const el = (tag, cls, text = '') => {
@@ -37,7 +47,6 @@
   const emotions = Object.keys(colors).filter((kind) => edges.some((e) => e.kind === kind))
   for (const kind of ['', ...emotions]) {
     const link = el('a', 'filter', kind || '인물별')
-    link.href = kind ? '#emotion=' + kind : '#'
     link.style.setProperty('--tone', colors[kind] || '#f5cf8c')
     link.dataset.kind = kind
     $('.bonds nav').append(link)
@@ -56,11 +65,14 @@
     img.alt = ''
     img.src = '../art/' + id + '-card.webp'
     node.append(img, el('strong', '', p.name), el('small', '', p.role + (center ? ' · 도감 ↗' : '')))
+    if (chart.classList.contains('matches')) node.append(el('small', 'origin', p.region))
     return node
   }
   function story(edge, pair) {
     $('#pair').textContent = cast.get(edge.from).name + ' · ' + cast.get(edge.to).name
     $('#stories').replaceChildren()
+    const epilogue = el('details', 'epilogue')
+    epilogue.append(el('summary', '', '이후의 대화 · 스포일러 포함'))
     for (const e of [edge, ...pair.filter((other) => other !== edge)]) {
       const row = el('article', '')
       const heading = el('h3', '', cast.get(e.from).name + ' → ' + cast.get(e.to).name)
@@ -74,10 +86,18 @@
         quote.append(el('small', '', cast.get(e.from).name + '의 일상 대화 →'))
         row.append(quote)
       }
+      if (e.later) {
+        epilogue.append(
+          el('h3', '', cast.get(e.from).name + ' · ' + e.later.label),
+          el('p', '', '“' + e.later.line + '”'),
+        )
+      }
       if (e.note) row.append(el('p', 'note', '해석 · ' + e.note))
       $('#stories').append(row)
     }
+    if (epilogue.childElementCount > 1) $('#stories').append(epilogue)
     dialog.showModal()
+    dialog.scrollTop = 0
   }
   function arrows(pair, left, kind = '') {
     const stack = el('div', 'arrows')
@@ -117,13 +137,23 @@
       wing.append(line)
     })
   }
-  function byEmotion(kind) {
-    const matches = [...pairs.values()].filter((pair) => pair.some((e) => e.kind === kind))
+  function byEmotion(kind, cross) {
+    const matches = [...pairs.values()].filter(
+      (pair) => (!cross || differentRegions(pair)) && (!kind || pair.some((e) => e.kind === kind)),
+    )
     $('#summary').textContent =
-      kind + ' · ' + matches.length + '쌍' + (kind === '사랑' || kind === '질투' ? ' (해석)' : '')
+      (kind || '지역 간 인연') +
+      ' · ' +
+      matches.length +
+      '쌍' +
+      (kind === '사랑' || kind === '질투' ? ' (해석)' : '')
     chart.className = 'matches'
+    if (!matches.length)
+      chart.append(
+        el('p', '', '이 감정으로 연결된 두 사람은 같은 지역에 있어요. 다른 지역 필터를 해제해 보세요.'),
+      )
     for (const pair of matches) {
-      const { from, to } = pair.find((e) => e.kind === kind)
+      const { from, to } = pair.find((e) => !kind || e.kind === kind)
       const row = el('div', 'line')
       row.append(portrait(from), arrows(pair, from, kind), portrait(to))
       chart.append(row)
@@ -135,14 +165,17 @@
     const kind = emotions.includes(params.get('emotion')) ? params.get('emotion') : ''
     if (dialog.open) dialog.close()
     chart.replaceChildren()
-    select.value = kind ? '' : id
-    if (!kind) select.dataset.last = id
+    const cross = params.get('across') === '1'
+    across.setAttribute('aria-pressed', String(cross))
+    select.value = kind || cross ? '' : id
+    if (!kind && !cross) select.dataset.last = id
     for (const link of document.querySelectorAll('.filter')) {
       if (link.dataset.kind === kind) link.setAttribute('aria-current', 'true')
       else link.removeAttribute('aria-current')
-      if (!link.dataset.kind) link.href = '#person=' + (select.dataset.last || id)
+      if (!link.dataset.kind) link.textContent = cross ? '전체' : '인물별'
+      link.href = viewHash(link.dataset.kind, cross)
     }
-    if (kind) byEmotion(kind)
+    if (kind || cross) byEmotion(kind, cross)
     else byPerson(id)
   }
   window.addEventListener('hashchange', () => {

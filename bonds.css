@@ -443,3 +443,60 @@
 .bonds .quote:hover small {
   text-decoration: underline;
 }
+.legend #across {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #ead5ad79;
+  border-radius: 22px;
+  padding: 7px 13px;
+  font-weight: 600;
+  color: #fff5dc;
+}
+#across::before {
+  content: '';
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  width: 14px;
+  height: 14px;
+  line-height: 1;
+}
+.legend #across[aria-pressed='true'] {
+  background: var(--pale);
+  color: #13283c;
+}
+#across[aria-pressed='true']::before {
+  content: '✓';
+}
+.person .origin {
+  color: var(--pale);
+  margin-top: 4px;
+}
+.bonds .epilogue {
+  background: #ffffff0e;
+  color: var(--pale);
+}
+.bonds .epilogue h3 {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.bonds .epilogue p {
+  color: #fff5dc;
+}
+@media (max-width: 740px) {
+  .bonds .legend {
+    gap: 8px;
+  }
+  .legend span {
+    order: 3;
+    width: 100%;
+  }
+  .legend #across {
+    padding: 7px 9px;
+  }
+  .legend h2 {
+    font-size: 16px;
+  }
+}
