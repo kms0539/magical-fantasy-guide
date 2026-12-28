@@ -96,6 +96,12 @@ if ($('#cards')) {
   $('#region').addEventListener('change', sync)
   window.addEventListener('hashchange', filter)
 }
+function showTopicLink() {
+  const topics = $('#topics')
+  if (topics && location.hash === '#topics') topics.open = true
+}
+showTopicLink()
+window.addEventListener('hashchange', showTopicLink)
 window.addEventListener('pageshow', refresh)
 window.addEventListener('storage', refresh)
 refresh()
