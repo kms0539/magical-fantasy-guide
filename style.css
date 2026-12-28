@@ -913,3 +913,19 @@ details h2 {
     transition: none !important;
   }
 }
+.daily {
+  margin: 14px 0 24px;
+  scroll-margin-top: 20px;
+}
+.daily h2 {
+  font-size: 21px;
+  margin-bottom: 10px;
+}
+.daily ul {
+  border-left: 2px solid #c29d65;
+  padding-left: 16px;
+  color: #38455a;
+}
+.daily li + li {
+  margin-top: 12px;
+}

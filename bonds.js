@@ -68,6 +68,12 @@
       badge.style.color = colors[e.kind]
       heading.append(badge)
       row.append(heading, el('p', '', e.text))
+      if (e.quote) {
+        const quote = el('a', 'quote', '“' + e.quote + '”')
+        quote.href = '../people/' + e.from + '/#daily'
+        quote.append(el('small', '', cast.get(e.from).name + '의 일상 대화 →'))
+        row.append(quote)
+      }
       if (e.note) row.append(el('p', 'note', '해석 · ' + e.note))
       $('#stories').append(row)
     }

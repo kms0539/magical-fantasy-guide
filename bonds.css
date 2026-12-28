@@ -428,3 +428,18 @@
     font-size: 13px;
   }
 }
+.bonds .quote {
+  display: block;
+  padding-left: 13px;
+  margin-block: 12px;
+  border-left: 2px solid #ff9eae;
+  color: #ffe6e3;
+}
+.bonds .quote small {
+  display: block;
+  color: var(--pale);
+  margin-top: 4px;
+}
+.bonds .quote:hover small {
+  text-decoration: underline;
+}
