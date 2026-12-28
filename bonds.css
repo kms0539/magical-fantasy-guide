@@ -42,7 +42,8 @@
 }
 .bonds nav {
   display: grid;
-  grid-template-columns: repeat(16, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   text-align: center;
   gap: 5px;
   margin-block: 18px;
@@ -65,7 +66,9 @@
   margin-right: 7px;
   border: 1px solid #4b270935;
 }
-.filter:hover,
+.filter:hover {
+  border-color: var(--gold);
+}
 .filter[aria-current] {
   color: var(--tone);
   background: #152c42;
@@ -320,7 +323,11 @@
 }
 @media (max-width: 1199px) {
   .bonds nav {
+    grid-auto-flow: row;
     grid-template-columns: repeat(8, 1fr);
+  }
+  .filter:first-child {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 960px) {
@@ -492,6 +499,7 @@
   .legend span {
     order: 3;
     width: 100%;
+    text-wrap: balance;
   }
   .legend #across {
     padding: 7px 9px;

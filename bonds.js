@@ -11,6 +11,13 @@
   }
   const select = $('.bonds select')
   const chart = $('#chart')
+  const hint = $('.legend span')
+  const defaultHint = hint.textContent
+  const meanings = {
+    사랑: '함께할 앞날까지 그리는 깊은 애정',
+    호감: '상대에게 끌려 더 가까워지고 싶은 마음',
+    친밀: '마음을 편히 나누는 친근함',
+  }
   const across = $('#across')
   const differentRegions = ([e]) => cast.get(e.from).region !== cast.get(e.to).region
   function viewHash(kind, cross) {
@@ -146,7 +153,7 @@
       ' · ' +
       matches.length +
       '쌍' +
-      (kind === '사랑' || kind === '질투' ? ' (해석)' : '')
+      (['사랑', '호감', '질투'].includes(kind) ? ' (해석)' : '')
     chart.className = 'matches'
     if (!matches.length)
       chart.append(
@@ -163,6 +170,7 @@
     const params = new URLSearchParams(location.hash.slice(1))
     const id = cast.has(params.get('person')) ? params.get('person') : people[0].slug
     const kind = emotions.includes(params.get('emotion')) ? params.get('emotion') : ''
+    hint.textContent = meanings[kind] ? meanings[kind] + ' · 화살표로 사연 보기' : defaultHint
     if (dialog.open) dialog.close()
     chart.replaceChildren()
     const cross = params.get('across') === '1'
